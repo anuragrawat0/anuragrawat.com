@@ -15,6 +15,7 @@ export function TechnologyHover({
   name,
 }: TechnologyHoverProps) {
   const [hovered, setHovered] = useState(false);
+  const Icon = technologyIcons[name];
 
   return (
     <div
@@ -22,15 +23,13 @@ export function TechnologyHover({
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
-      className="relative inline-flex items-center rounded-full border border-border bg-muted p-1 text-xs text-muted-foreground shadow-sm transition-shadow duration-300 hover:shadow-md"
+       className="relative inline-flex items-center rounded-full  border-border bg-neutral-50 dark:bg-neutral-800 border-1 p-1 text-xs text-foreground shadow-sm transition-shadow duration-300 hover:shadow-md"
       style={{
         zIndex: hovered ? 20 : 1,
       }}
     >
       <span className="flex h-6 w-6 shrink-0 items-center justify-center">
-        <span className="h-4 w-4">
-          {technologyIcons[name]}
-        </span>
+        <Icon className="size-4" aria-hidden="true" />
       </span>
 
       <div
