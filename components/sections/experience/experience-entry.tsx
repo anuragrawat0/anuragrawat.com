@@ -4,13 +4,37 @@ import { BriefcaseBusiness, ChevronsUpDown } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { TechnologyHover } from "./technology-hover";
+import type { TechnologyName } from "./technology-icons";
 
-const technologies = [
-  "React",
-  "TypeScript",
-  "PostgreSQL",
-  "Docker",
-] as const;
+type ExperienceDetails = {
+  company: string;
+  role: string;
+  location: string;
+  dates: string;
+  technologies: readonly TechnologyName[];
+  bullets: readonly string[];
+};
+
+const experience: ExperienceDetails = {
+  company: "Nexvia Technologies",
+  role: "Full-Stack Developer Intern",
+  location: "Remote",
+  dates: "Oct, 2026 - Dec, 2026",
+  technologies: [
+    "Next.js",
+    "TypeScript",
+    "NestJS",
+    "PostgreSQL",
+    "Docker",
+    "Stripe",
+  ],
+  bullets: [
+    "Designed and built ClinikOS, a multi-tenant clinic management platform.",
+    "Designed and built FreightLink, a marketplace for shippers and carriers.",
+    "Developed appointment booking, medical records and video consultations.",
+    "Integrated online payments, live shipment tracking and role-based access.",
+  ],
+};
 
 export function ExperienceEntry() {
   const [open, setOpen] = useState(true);
@@ -26,30 +50,42 @@ export function ExperienceEntry() {
       {/* Experience trigger */}
       <button
         type="button"
-         onClick={() => setOpen((value) => !value)}
+         onClick={(event) => {
+           const bounds = event.currentTarget.getBoundingClientRect();
+           const isKeyboardActivation = event.detail === 0;
+           const isInsideHoverBlock =
+             event.clientX >= bounds.left + 56;
+
+           if (!isKeyboardActivation && !isInsideHoverBlock) {
+             return;
+           }
+
+           setOpen((value) => !value);
+         }}
         aria-expanded={open}
         className="
           group relative block w-full rounded-lg text-left
-          outline-none
-          before:absolute
-          before:-inset-y-1
-          before:left-[3.5rem]
-          before:right-0
-          before:-z-1
-          before:rounded-lg
-          before:transition-colors
-          before:duration-300
-          before:ease-out
-           hover:before:bg-rose-50/35
-           dark:hover:before:bg-rose-950/10
-          focus-visible:before:ring-2
+           outline-none
+           before:absolute
+           before:-inset-y-0.5
+           before:left-[3.5rem]
+           before:bottom-[0rem]
+           before:right-0
+           before:-z-1
+           before:rounded-lg
+           before:transition-colors
+           before:duration-300
+           before:ease-out
+            hover:before:bg-rose-50/55
+            dark:hover:before:bg-rose-950/10
+           focus-visible:before:ring-2
           focus-visible:before:ring-ring/50
         "
       >
-        <div className="flex items-start justify-between gap-6 px-2 py-2">
+        <div className="flex flex-col gap-1 px-2 py-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           {/* Left side */}
-          <div className="flex min-w-0 flex-1 items-start gap-4">
-            {/* Freelancing icon */}
+          <div className="flex min-w-0 items-start gap-4 pr-6 sm:flex-1 sm:pr-0">
+            {/* Company icon */}
             <div className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-[10px] border-2 border-border bg-background p-[2px]">
               <div className="flex size-full items-center justify-center rounded-[8px] border border-border text-muted-foreground">
                 <BriefcaseBusiness
@@ -60,56 +96,59 @@ export function ExperienceEntry() {
               </div>
             </div>
 
-            {/* Title */}
-            <div className="flex min-w-0 flex-col gap-1 pt-0.5">
-              <h3 className="truncate text-[1.2rem] font-medium leading-tight">
-                Freelance
-              </h3>
+             {/* Title */}
+             <div className="flex min-w-0 flex-col gap-1 pt-0.5">
+               <h3 className="text-[1.2rem] font-medium leading-tight sm:truncate">
+                 {experience.company}
+               </h3>
 
-              <p className="text-base text-muted-foreground">
-                Full-Stack Developer
-              </p>
+               <p className="text-base text-muted-foreground">
+                 {experience.role}
+               </p>
 
-              <div className="mt-1 flex -space-x-1">
-                {technologies.map((technology) => (
-                  <TechnologyHover
-                    key={technology}
-                    name={technology}
-                  />
-                ))}
-              </div>
             </div>
           </div>
 
-          {/* Right side */}
-          <div className="flex shrink-0 items-start gap-3">
-            <div className="flex flex-col items-end gap-1 text-right">
-              <p className="text-base font-medium">
-                Uttarakhand, India (Remote)
+          {/* Location and dates: below the title on mobile, right side from sm */}
+           <div className="flex items-center pl-[60px] sm:shrink-0 sm:gap-3 sm:pl-0">
+             <div className="flex flex-wrap gap-x-3 text-sm sm:flex-col sm:flex-nowrap sm:items-end sm:gap-1 sm:text-right sm:text-base">
+              <p className="font-medium">
+                {experience.location}
               </p>
 
-              <p className="text-base text-muted-foreground">
-                Sep, 2025 - Jan, 2026
+              <p className="text-muted-foreground">
+                {experience.dates}
               </p>
 
-              {/* Expand icon */}
-              <motion.span
-                className="mt-0.5 flex size-4 items-center justify-center text-muted-foreground transition-colors duration-300 group-hover:text-foreground"
-                animate={{
-                  rotate: open ? 180 : 0,
-                }}
-                transition={{
-                  duration: 0.3,
-                  ease: [0.4, 0, 0.2, 1],
-                }}
-                aria-hidden="true"
-              >
-                <ChevronsUpDown className="size-4" />
-              </motion.span>
-            </div>
-          </div>
-        </div>
+             </div>
+
+             {/* Expand icon: pinned level with the company name on mobile */}
+             <motion.span
+               className="absolute right-2 top-3.5 flex size-4 shrink-0 items-center sm:static justify-center text-muted-foreground transition-colors duration-300 group-hover:text-foreground"
+               animate={{
+                 rotate: open ? 180 : 0,
+               }}
+               transition={{
+                 duration: 0.3,
+                 ease: [0.4, 0, 0.2, 1],
+               }}
+               aria-hidden="true"
+             >
+               <ChevronsUpDown className="size-4" />
+             </motion.span>
+           </div>
+       </div>
       </button>
+
+      {/* Technology icons sit below the hoverable experience header. */}
+      <div className="mt-1 ml-[68px] flex -space-x-1">
+        {experience.technologies.map((technology) => (
+          <TechnologyHover
+            key={technology}
+            name={technology}
+          />
+        ))}
+      </div>
 
       {/* Expandable bullets */}
       <motion.div
@@ -130,25 +169,11 @@ export function ExperienceEntry() {
         className="overflow-hidden"
       >
         <ul className="ml-[74px] mt-4 list-disc space-y-4 pl-3 text-[1.05rem] font-medium leading-7 text-muted-foreground">
-          <li className="ps-2">
-            Built a scalable design system for consistency
-            and efficiency.
-          </li>
-
-          <li className="ps-2">
-            Built an order management website with
-            real-time delivery tracking.
-          </li>
-
-          <li className="ps-2">
-            Developed an e-commerce site for bird&apos;s
-            nest products.
-          </li>
-
-          <li className="ps-2">
-            Created a map to display monitoring station
-            data.
-          </li>
+          {experience.bullets.map((bullet) => (
+            <li key={bullet} className="ps-2">
+              {bullet}
+            </li>
+          ))}
         </ul>
       </motion.div>
 
