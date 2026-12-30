@@ -123,7 +123,7 @@ export function InfoSection() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 -z-1 hidden w-px -translate-x-2.25 border-r border-dashed border-border sm:block"
+        className="pointer-events-none absolute inset-y-0 left-1/2 -z-1 hidden w-px -translate-x-2.25 border-r border-dashed border-line sm:block"
       />
     </section>
   );

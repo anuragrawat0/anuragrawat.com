@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   technologyIcons,
@@ -14,8 +14,24 @@ type TechnologyHoverProps = {
 export function TechnologyHover({
   name,
 }: TechnologyHoverProps) {
-  const [hovered, setHovered] = useState(false);
   const Icon = technologyIcons[name];
+
+  return (
+    <TechnologyBadge
+      name={name}
+      icon={<Icon className="size-4 text-muted-foreground" aria-hidden="true" />}
+    />
+  );
+}
+
+type TechnologyBadgeProps = {
+  name: string;
+  icon: ReactNode;
+};
+
+/** Round icon badge that expands to show its name on hover. */
+export function TechnologyBadge({ name, icon }: TechnologyBadgeProps) {
+  const [hovered, setHovered] = useState(false);
 
   return (
     <div
@@ -29,7 +45,7 @@ export function TechnologyHover({
       }}
     >
       <span className="flex h-6 w-6 shrink-0 items-center justify-center">
-        <Icon className="size-4" aria-hidden="true" />
+        {icon}
       </span>
 
       <div

@@ -7,7 +7,7 @@ export function Introduction() {
     <section className="relative w-full font-sans">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 w-screen -translate-x-1/2 border-b border-border"
+        className="pointer-events-none absolute bottom-0 left-1/2 w-screen -translate-x-1/2 border-b border-line"
       />
 
       <div className="box-border w-full px-4 py-4">

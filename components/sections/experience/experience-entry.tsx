@@ -1,13 +1,16 @@
 "use client";
 
-import { BriefcaseBusiness, ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
+import Image from "next/image";
+import { useState, type ReactNode } from "react";
 import { TechnologyHover } from "./technology-hover";
 import type { TechnologyName } from "./technology-icons";
+import { playToggleSound, wakeToggleSound } from "./toggle-sound";
 
 type ExperienceDetails = {
   company: string;
+  logo: string;
   role: string;
   location: string;
   dates: string;
@@ -17,6 +20,7 @@ type ExperienceDetails = {
 
 const experience: ExperienceDetails = {
   company: "Nexvia Technologies",
+  logo: "/images/nexvia.webp",
   role: "Full-Stack Developer Intern",
   location: "Remote",
   dates: "Oct, 2026 - Dec, 2026",
@@ -36,6 +40,28 @@ const experience: ExperienceDetails = {
   ],
 };
 
+function TimelineBox({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={`relative z-10 size-11 shrink-0 rounded-[10px] border border-[#d1d1d1] bg-background sm:size-12 dark:border-[#313131] ${className}`}
+    >
+      {/* The gap is a border, not padding: browsers round borders to whole
+          pixels, so it stays equal on all four sides at every zoom level */}
+      <div className="size-full border-2 border-transparent">
+        <div className="flex size-full items-center justify-center rounded-[8px] border border-[#d1d1d1] dark:border-[#313131]">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ExperienceEntry() {
   const [open, setOpen] = useState(true);
 
@@ -44,12 +70,15 @@ export function ExperienceEntry() {
       {/* Continuous timeline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[34px] left-[43px] top-[34px] w-px bg-border"
+        className="pointer-events-none absolute bottom-[34px] left-[41.5px] top-[34px] w-px bg-border sm:left-[43.5px]"
       />
 
       {/* Experience trigger */}
       <button
         type="button"
+        onPointerEnter={wakeToggleSound}
+        onPointerDown={wakeToggleSound}
+        onFocus={wakeToggleSound}
          onClick={(event) => {
            const bounds = event.currentTarget.getBoundingClientRect();
            const isKeyboardActivation = event.detail === 0;
@@ -60,7 +89,8 @@ export function ExperienceEntry() {
              return;
            }
 
-           setOpen((value) => !value);
+           playToggleSound(open ? "close" : "open");
+           setOpen(!open);
          }}
         aria-expanded={open}
         className="
@@ -69,6 +99,7 @@ export function ExperienceEntry() {
            before:absolute
            before:-inset-y-0.5
            before:left-[3.5rem]
+           sm:before:left-[3.75rem]
            before:bottom-[0rem]
            before:right-0
            before:-z-1
@@ -84,17 +115,20 @@ export function ExperienceEntry() {
       >
         <div className="flex flex-col gap-1 px-2 py-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           {/* Left side */}
-          <div className="flex min-w-0 items-start gap-4 pr-6 sm:flex-1 sm:pr-0">
+          <div className="flex min-w-0 items-start gap-4 pr-6 sm:flex-1 sm:gap-3 sm:pr-0">
             {/* Company icon */}
-            <div className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-[10px] border-2 border-border bg-background p-[2px]">
-              <div className="flex size-full items-center justify-center rounded-[8px] border border-border text-muted-foreground">
-                <BriefcaseBusiness
-                  className="size-5"
-                  strokeWidth={1.8}
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
+            <TimelineBox>
+              {/* Black in light mode, white in dark mode */}
+              <Image
+                src={experience.logo}
+                alt=""
+                width={48}
+                height={48}
+                unoptimized
+                draggable={false}
+                className="size-full object-contain p-1 brightness-0 dark:invert"
+              />
+            </TimelineBox>
 
              {/* Title */}
              <div className="flex min-w-0 flex-col gap-1 pt-0.5">
@@ -178,29 +212,10 @@ export function ExperienceEntry() {
       </motion.div>
 
       {/* Looking for next opportunity */}
-      <div className="relative mt-5 ml-2 flex items-center gap-4">
-        {/* Question mark box */}
-        <div
-          className="
-            opportunity-glow
-            relative
-            z-10
-            flex
-            size-11
-            shrink-0
-            items-center
-            justify-center
-            rounded-[10px]
-            border
-            border-border
-            bg-background
-            p-[2px]
-          "
-        >
-          <div className="flex size-full items-center justify-center rounded-[8px] border border-border bg-background text-xl font-semibold text-foreground">
-            ?
-          </div>
-        </div>
+      <div className="relative mt-5 ml-2 flex items-center gap-4 sm:gap-3">
+        <TimelineBox className="opportunity-glow">
+          <span className="text-xl font-semibold text-foreground">?</span>
+        </TimelineBox>
 
           <div className="flex items-center">
             <p className="text-[1.2rem] font-medium leading-tight">

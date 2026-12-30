@@ -26,6 +26,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-line: var(--line);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -63,6 +64,8 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
+  /* Page layout lines: softer than component borders */
+  --line: color-mix(in oklab, var(--border) 64%, var(--background));
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -100,6 +103,8 @@
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
+  /* Opaque, so crossing lines do not get brighter */
+  --line: color-mix(in oklab, oklch(0.269 0 0) 64%, var(--background));
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -429,4 +434,27 @@
 
 .opportunity-glow {
   animation: opportunity-glow 2s ease-in-out infinite;
+}
+
+@keyframes live-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(34 197 94 / 0.5);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 3px rgb(34 197 94 / 0.15),
+      0 0 8px 2px rgb(34 197 94 / 0.55);
+  }
+}
+
+.live-glow {
+  animation: live-glow 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-glow {
+    animation: none;
+  }
 }

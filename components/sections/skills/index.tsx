@@ -225,14 +225,14 @@ export function Skills() {
       {/* Skill rows */}
       <div className="relative [--badge-height:--spacing(6)] [--col-left-width:--spacing(48)]">
         <div
-          className="pointer-events-none absolute inset-y-0 left-(--col-left-width) -z-1 w-px border-r border-dashed border-border max-sm:hidden"
+          className="pointer-events-none absolute inset-y-0 left-(--col-left-width) -z-1 w-px border-r border-dashed border-line max-sm:hidden"
           aria-hidden="true"
         />
 
         {skillGroups.map((group) => (
           <div
             key={group.title}
-            className="grid items-start gap-y-2 border-b border-border py-4 last:border-none sm:grid-cols-[var(--col-left-width)_1fr]"
+            className="grid items-start gap-y-2 border-b border-line py-4 last:border-none sm:grid-cols-[var(--col-left-width)_1fr]"
           >
             <div className="pl-4 text-sm leading-6">
               <span
@@ -267,7 +267,7 @@ function FullWidthDivider() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-0 left-1/2 w-screen -translate-x-1/2 border-b border-border"
+      className="pointer-events-none absolute bottom-0 left-1/2 w-screen -translate-x-1/2 border-b border-line"
     />
   );
 }

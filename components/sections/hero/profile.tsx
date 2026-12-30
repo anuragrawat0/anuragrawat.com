@@ -5,7 +5,7 @@ export function Profile() {
     <section className="relative">
       <div
         aria-hidden="true"
-        className="absolute bottom-0 left-1/2 h-px w-screen -translate-x-1/2 bg-border"
+        className="absolute bottom-0 left-1/2 h-px w-screen -translate-x-1/2 bg-line"
       />
       <div className="flex items-stretch justify-between p-4">
         <ProfileSwitcher />

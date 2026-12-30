@@ -28,7 +28,7 @@ export function Header() {
       <header className="relative h-15">
         <div
           aria-hidden="true"
-          className="absolute bottom-0 left-1/2 h-px w-screen -translate-x-1/2 bg-border"
+          className="absolute bottom-0 left-1/2 h-px w-screen -translate-x-1/2 bg-line"
         />
 
         <div className="flex h-full items-center justify-between px-4">
