@@ -9,7 +9,7 @@ const navigation = [
 
 export function HeaderNavigation() {
   return (
-    <nav aria-label="Main navigation" className="flex items-center gap-3 min-[360px]:gap-6">
+    <nav aria-label="Main navigation" className="flex items-center gap-2 min-[375px]:gap-3 min-[390px]:gap-5 min-[400px]:gap-6">
       {navigation.map((item) => (
         <Link
           key={item.name}

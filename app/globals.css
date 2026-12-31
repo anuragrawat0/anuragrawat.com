@@ -137,6 +137,57 @@
   }
 }
 
+/* Search results: the text fades out at the top and bottom while there is more
+   to scroll to. The strip on the right keeps the scrollbar itself solid. */
+.search-scroll {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent)
+    transparent;
+  mask-image:
+    linear-gradient(
+      transparent,
+      #000 var(--fade-top),
+      #000 calc(100% - var(--fade-bottom)),
+      transparent
+    ),
+    linear-gradient(to left, #000 1rem, transparent 1rem);
+
+  @supports (animation-timeline: scroll()) {
+    animation:
+      search-fade-top linear both,
+      search-fade-bottom linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range:
+      0 2.5rem,
+      calc(100% - 2.5rem) 100%;
+  }
+}
+
+@property --fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes search-fade-top {
+  to {
+    --fade-top: 2.5rem;
+  }
+}
+
+@keyframes search-fade-bottom {
+  from {
+    --fade-bottom: 2.5rem;
+  }
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

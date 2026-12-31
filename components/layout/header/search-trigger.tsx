@@ -1,3 +1,5 @@
+import { wakeToggleSound } from "@/components/sections/experience/toggle-sound";
+
 type SearchTriggerProps = {
   onClick: () => void;
 };
@@ -6,6 +8,8 @@ export function SearchTrigger({ onClick }: SearchTriggerProps) {
   return (
     <button
       type="button"
+      onPointerEnter={wakeToggleSound}
+      onFocus={wakeToggleSound}
       onClick={onClick}
       aria-label="Open portfolio search (Ctrl+K)"
       className="group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-muted-foreground outline-none transition-all hover:bg-background hover:text-muted-foreground active:scale-[0.98] sm:border sm:border-border sm:bg-background sm:shadow-none"

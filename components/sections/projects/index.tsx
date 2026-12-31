@@ -19,7 +19,7 @@ const nextjs = { name: "Next.js", icon: SiNextdotjs };
 const typescript = { name: "TypeScript", icon: SiTypescript, color: "#3178c6" };
 const postgresql = { name: "PostgreSQL", icon: SiPostgresql, color: "#4169e1" };
 
-const projects: Project[] = [
+export const projects: Project[] = [
   {
     name: "ClinikOS",
     year: "2026",

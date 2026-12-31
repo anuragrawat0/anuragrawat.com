@@ -1,3 +1,5 @@
+import { isSoundMuted } from "@/lib/sound-preference";
+
 type Click = {
   volume: number;
   // Each tone fades out on its own: [frequency in Hz, level, fade in seconds]
@@ -19,6 +21,14 @@ const clicks = {
       [700, 0.68, 0.0023],
       [1300, 0.55, 0.0014],
       [2150, 0.33, 0.0019],
+    ],
+  },
+  // The search box opening: shorter and higher than the other two
+  tick: {
+    volume: 0.2,
+    tones: [
+      [2200, 0.86, 0.001],
+      [5550, 0.75, 0.0007],
     ],
   },
 } satisfies Record<string, Click>;
@@ -71,6 +81,7 @@ function play(audio: AudioContext, buffer: AudioBuffer, volume: number, at = 0) 
 // Browsers let the speakers sleep after about 30 seconds of silence, and waking
 // them can swallow a click this short. Call this shortly before a likely click.
 export function wakeToggleSound() {
+  if (isSoundMuted()) return;
   // Browsers block sound before the first interaction with the page
   if (navigator.userActivation?.hasBeenActive === false) return;
 
@@ -101,6 +112,7 @@ export function wakeToggleSound() {
 }
 
 export function playToggleSound(name: keyof typeof clicks) {
+  if (isSoundMuted()) return;
   wakeToggleSound();
   if (!context) return;
 

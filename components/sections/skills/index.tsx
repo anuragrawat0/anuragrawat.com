@@ -35,7 +35,7 @@ import {
 } from "./brand-icons";
 import { SkillBadge } from "./skill-badge";
 
-const skillGroups = [
+export const skillGroups = [
   {
     number: "01",
     title: "Languages",

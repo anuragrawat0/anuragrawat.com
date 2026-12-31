@@ -2,6 +2,8 @@ import { ArrowRight, CalendarDays } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { slugify } from "@/lib/utils";
+
 export type Post = {
   title: string;
   description: string;
@@ -13,6 +15,11 @@ export type Post = {
   href?: string;
 };
 
+/** Lets the search box link straight to a post. */
+export function getPostId(post: Post) {
+  return `post-${slugify(post.title)}`;
+}
+
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC",
@@ -20,7 +27,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 
 export function PostItem({ post }: { post: Post }) {
   return (
-    <article className="group/post relative flex gap-4 px-4 py-5 transition-colors duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] hover:bg-muted/50 sm:gap-12">
+    <article id={getPostId(post)} className="group/post relative flex gap-4 px-4 py-5 transition-colors duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] hover:bg-muted/50 sm:gap-12">
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold leading-snug tracking-tight text-balance sm:text-xl sm:leading-snug">

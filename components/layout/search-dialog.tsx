@@ -1,124 +1,258 @@
 "use client";
-import * as React from "react";
-import { Search } from "lucide-react";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useRef, useState, type RefObject } from "react";
 
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { search, splitMatches, type SearchEntry } from "@/lib/search";
 
-const searchItems = [
-  {
-    title: "Home",
-    description: "Go to the homepage",
-    href: "/",
-  },
-  {
-    title: "Projects",
-    description: "View my projects",
-    href: "/#projects",
-  },
-  {
-    title: "Work",
-    description: "View my experience",
-    href: "/#work",
-  },
-  {
-    title: "Blog",
-    description: "Read my blog posts",
-    href: "/#blog",
-  },
-];
+import { searchLinkGroups } from "./search-links";
+
+const LAST_SEARCH_KEY = "last-search";
+
+type LastSearch = { href: string; label: string; query: string };
+
+const linkEntries: SearchEntry[] = searchLinkGroups.flatMap(
+  ({ heading, links }) =>
+    links.map(({ title, href }) => ({
+      id: `link-${href}`,
+      section: heading,
+      title,
+      href,
+      lines: [],
+    })),
+);
 
 type SearchDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  entries: SearchEntry[];
+  onNavigate: (href: string) => void;
 };
 
-export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
+// Looks like the command menu from https://github.com/ncdai/chanhdai.com (MIT)
+// and searches like the one on https://ramx.in
+export function SearchDialog({
+  open,
+  onOpenChange,
+  entries,
+  onNavigate,
+}: SearchDialogProps) {
+  // Kept here, so the last search is still there when the box opens again
+  const [query, setQuery] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+
+  function handleQueryChange(nextQuery: string) {
+    setQuery(nextQuery);
+    // New results start from the top, even if the old ones were scrolled
+    listRef.current?.scrollTo({ top: 0 });
+  }
+
   function handleSelect(href: string) {
     onOpenChange(false);
-    window.location.href = href;
+    onNavigate(href);
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        onEscapeKeyDown={()=> onOpenChange(false)}
-        className="top-[20vh] max-w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-screen-sm"
+        showOverlay={false}
+        className="block rounded-[14px] bg-neutral-50 p-0 font-sans shadow-lg max-sm:top-16 max-sm:translate-y-0 sm:max-w-lg dark:bg-popover dark:ring-foreground/20"
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>Search Portfolio</DialogTitle>
-
+          <DialogTitle>Search portfolio</DialogTitle>
           <DialogDescription>
-            Search across projects, work, and blog posts.
+            Search across projects, work, blog posts and skills.
           </DialogDescription>
         </DialogHeader>
 
-        <Command className="bg-popover font-sans">
-          <div className="flex items-center gap-2 border-b border-border/60 px-3 py-3">
-            <Search className="size-5 shrink-0 text-muted-foreground" />
+        <Command shouldFilter={false} label="Search portfolio">
+          <CommandInput
+            value={query}
+            onValueChange={handleQueryChange}
+            placeholder="Search portfolio…"
+          />
 
-            <CommandInput
-              placeholder="Search portfolio"
-              className="h-auto border-0 bg-transparent p-0 text-base outline-none"
-            />
+          <SearchList
+            listRef={listRef}
+            entries={entries}
+            query={query}
+            onSelect={handleSelect}
+          />
 
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              aria-label="Close search"
-              className="ml-auto hidden h-7 shrink-0 items-center rounded-md border border-border px-2 font-mono text-[0.65rem] text-muted-foreground transition-colors hover:text-foreground sm:flex"
-            >
-              ESC
-            </button>
-          </div>
-
-          <CommandList className="max-h-[min(28rem,60vh)] p-1">
-            <CommandEmpty>No results found.</CommandEmpty>
-
-            <CommandGroup heading="Navigate">
-              {searchItems.map((item) => (
-                <CommandItem
-                  key={item.href}
-                  value={`${item.title} ${item.description}`}
-                  onSelect={() => handleSelect(item.href)}
-                  className="rounded-lg px-2.5 py-2"
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-medium text-foreground">
-                      {item.title}
-                    </span>
-
-                    <span className="text-xs text-muted-foreground">
-                      {item.description}
-                    </span>
-                  </div>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-
-          <div className="border-t border-border/60 px-3 py-2.5">
+          <div className="flex h-10 items-center justify-between pr-3 pl-4">
             <span className="text-xs text-muted-foreground">
               Search across my portfolio
             </span>
+            <DialogClose
+              aria-label="Close search"
+              className="inline-flex h-6 items-center rounded-md bg-black/5 px-2 font-mono text-[0.65rem] text-muted-foreground shadow-[inset_0_0_1px] shadow-black/10 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 dark:bg-white/10 dark:shadow-white/20"
+            >
+              ESC
+            </DialogClose>
           </div>
         </Command>
       </DialogContent>
     </Dialog>
   );
+}
+
+type SearchListProps = {
+  listRef: RefObject<HTMLDivElement | null>;
+  entries: SearchEntry[];
+  query: string;
+  onSelect: (href: string) => void;
+};
+
+// Mounts each time the box opens, so it always reads the newest last search
+function SearchList({ listRef, entries, query, onSelect }: SearchListProps) {
+  const allEntries = [...linkEntries, ...entries];
+  const [lastSearch] = useState(readLastSearch);
+  const isEmpty = query.trim() === "";
+  const results = search(allEntries, query);
+
+  function selectResult({ href, title }: SearchEntry) {
+    saveLastSearch({ href, label: title, query: query.trim() });
+    onSelect(href);
+  }
+
+  return (
+    <div className="mx-1 overflow-hidden rounded-[10px] bg-background ring-1 ring-border">
+      <CommandList
+        ref={listRef}
+        className="search-scroll h-[min(20rem,calc(100dvh-10rem))] max-h-none pb-1"
+      >
+        {isEmpty && (
+          <>
+            {/* Hidden if the page it points to is gone */}
+            {lastSearch &&
+              allEntries.some(({ href }) => href === lastSearch.href) && (
+                <CommandGroup heading="Last searched">
+                  <CommandItem
+                    value="last-search"
+                    onSelect={() => onSelect(lastSearch.href)}
+                    className="flex-col items-stretch gap-0.5"
+                  >
+                    <span className="truncate font-medium">
+                      {lastSearch.label}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {lastSearch.query}
+                    </span>
+                  </CommandItem>
+                </CommandGroup>
+              )}
+
+            {searchLinkGroups.map(({ heading, links }) => (
+              <CommandGroup key={heading} heading={heading}>
+                {links.map(({ title, href, icon: Icon }) => (
+                  <CommandItem
+                    key={href}
+                    value={href}
+                    onSelect={() => onSelect(href)}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span className="truncate">{title}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ))}
+          </>
+        )}
+
+        {!isEmpty && results.length === 0 && (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            No results found.
+          </p>
+        )}
+
+        {results.length > 0 && (
+          <CommandGroup>
+            {results.map(({ entry, matches }) => (
+              <div key={entry.id} className="not-first:mt-1">
+                <CommandItem
+                  value={entry.id}
+                  onSelect={() => selectResult(entry)}
+                  className="flex-col items-stretch gap-0.5"
+                >
+                  <span className="text-xs text-muted-foreground">
+                    {entry.section}
+                  </span>
+                  <span className="font-medium">
+                    <Highlight text={entry.title} query={query} />
+                  </span>
+                </CommandItem>
+
+                {/* The line sits outside the rows, so their highlight never covers it */}
+                {matches.length > 0 && (
+                  <div className="ml-2.5 border-l pl-1">
+                    {matches.map((line) => (
+                      <CommandItem
+                        key={line}
+                        value={`${entry.id}: ${line}`}
+                        onSelect={() => selectResult(entry)}
+                      >
+                        <span className="text-foreground/80">
+                          <Highlight text={line} query={query} />
+                        </span>
+                      </CommandItem>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </CommandGroup>
+        )}
+      </CommandList>
+    </div>
+  );
+}
+
+function Highlight({ text, query }: { text: string; query: string }) {
+  return splitMatches(text, query).map((piece, index) =>
+    index % 2 === 1 ? (
+      <mark
+        key={index}
+        className="rounded-sm bg-amber-400/45 px-0.5 text-foreground dark:bg-amber-300/35"
+      >
+        {piece}
+      </mark>
+    ) : (
+      piece
+    ),
+  );
+}
+
+function readLastSearch(): LastSearch | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAST_SEARCH_KEY) ?? "null");
+    const isValid = [saved?.href, saved?.label, saved?.query].every(
+      (value) => typeof value === "string",
+    );
+    return isValid ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastSearch(lastSearch: LastSearch) {
+  try {
+    localStorage.setItem(LAST_SEARCH_KEY, JSON.stringify(lastSearch));
+  } catch {
+    // Storage is blocked: search still works, it just does not remember
+  }
 }

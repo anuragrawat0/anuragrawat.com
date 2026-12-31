@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import type { IconType } from "react-icons";
 
 import { TechnologyBadge } from "@/components/sections/experience/technology-hover";
+import { slugify } from "@/lib/utils";
 
 export type ProjectTechnology = {
   name: string;
@@ -21,6 +22,11 @@ export type Project = {
   live?: boolean;
   href?: string;
 };
+
+/** Lets the search box link straight to a project. */
+export function getProjectId(project: Project) {
+  return `project-${slugify(project.name)}`;
+}
 
 export function ProjectCard({ project }: { project: Project }) {
   const content = (
@@ -93,7 +99,7 @@ export function ProjectCard({ project }: { project: Project }) {
   );
 
   return (
-    <article className="group/project relative h-full transition-colors duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] hover:bg-muted/50">
+    <article id={getProjectId(project)} className="group/project relative h-full transition-colors duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] hover:bg-muted/50">
       {project.href ? (
         <a
           href={project.href}

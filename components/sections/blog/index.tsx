@@ -4,7 +4,7 @@ import { FullWidthLine } from "@/components/sections/projects";
 
 import { PostItem, type Post } from "./post-item";
 
-const posts: Post[] = [
+export const posts: Post[] = [
   {
     title: "Live updates should ring the doorbell, not deliver the parcel",
     description:

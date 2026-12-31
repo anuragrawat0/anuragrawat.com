@@ -1,6 +1,7 @@
 "use client";
 import { CSSProperties, useRef, useState } from "react";
 import Image from "next/image";
+import { isSoundMuted } from "@/lib/sound-preference";
 import { RotatingTitle } from "./rotating-title";
 type Profile = {
   name: string;
@@ -27,13 +28,15 @@ export function ProfileSwitcher() {
   const soundRef = useRef<HTMLAudioElement | null>(null);
 
   function switchProfile() {
-    const sound =
-      soundRef.current ??
-      new Audio("/audio/garage-glitch-fx-transitions-9-311811.mp3");
+    if (!isSoundMuted()) {
+      const sound =
+        soundRef.current ??
+        new Audio("/audio/garage-glitch-fx-transitions-9-311811.mp3");
 
-    soundRef.current = sound;
-    sound.currentTime = 0;
-    void sound.play().catch(() => {});
+      soundRef.current = sound;
+      sound.currentTime = 0;
+      void sound.play().catch(() => {});
+    }
 
     setGlitch(true);
     setActiveProfile((prev) => (prev === 0 ? 1 : 0));
