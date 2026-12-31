@@ -3,6 +3,8 @@ import { Hero } from "@/components/sections/hero";
 import { Skills } from "@/components/sections/skills"
 import { Experience } from "@/components/sections/experience"
 import { Projects } from "@/components/sections/projects"
+import { Blog } from "@/components/sections/blog"
+import { Newsletter } from "@/components/sections/newsletter"
 
 export default function Home() {
   return (
@@ -12,6 +14,8 @@ export default function Home() {
       <Skills/>
       <Experience/>
       <Projects/>
+      <Blog/>
+      <Newsletter/>
     </main>
   );
 }

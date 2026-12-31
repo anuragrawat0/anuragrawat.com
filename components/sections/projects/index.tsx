@@ -104,7 +104,7 @@ export function Projects() {
   );
 }
 
-function FullWidthLine({ className }: { className: string }) {
+export function FullWidthLine({ className }: { className: string }) {
   return (
     <div
       aria-hidden="true"

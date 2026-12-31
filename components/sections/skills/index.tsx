@@ -1,6 +1,7 @@
 import {
   SiHtml5,
   SiCss,
+  SiPython,
   SiJavascript,
   SiTypescript,
   SiReact,
@@ -11,19 +12,27 @@ import {
   SiBun,
   SiTrpc,
   SiMongodb,
+  SiNeon,
   SiPostgresql,
   SiMysql,
   SiRedis,
   SiGit,
   SiGithub,
   SiDocker,
-  SiAnthropic,
+  SiClaude,
   SiCursor,
   SiGithubactions,
+  SiFigma,
 } from "react-icons/si";
 
-import { Code2 } from "lucide-react";
-
+import {
+  AwsIcon,
+  CodexIcon,
+  DynamoDbIcon,
+  KiloCodeIcon,
+  PhotoshopIcon,
+  VsCodeIcon,
+} from "./brand-icons";
 import { SkillBadge } from "./skill-badge";
 
 const skillGroups = [
@@ -43,7 +52,7 @@ const skillGroups = [
       },
       {
         name: "Python",
-        icon: Code2,
+        icon: SiPython,
         href: "https://www.python.org/",
       },
       {
@@ -112,7 +121,7 @@ const skillGroups = [
       },
       {
         name: "NeonDB",
-        icon: SiPostgresql,
+        icon: SiNeon,
         href: "https://neon.com/",
       },
       {
@@ -127,7 +136,7 @@ const skillGroups = [
       },
       {
         name: "DynamoDB",
-        icon: Code2,
+        icon: DynamoDbIcon,
         href: "https://aws.amazon.com/dynamodb/",
       },
       {
@@ -159,17 +168,17 @@ const skillGroups = [
       },
       {
         name: "Claude",
-        icon: SiAnthropic,
+        icon: SiClaude,
         href: "https://claude.ai/",
       },
       {
         name: "Codex",
-        icon: Code2,
+        icon: CodexIcon,
         href: "https://openai.com/codex/",
       },
       {
         name: "VS Code",
-        icon: Code2,
+        icon: VsCodeIcon,
         href: "https://code.visualstudio.com/",
       },
       {
@@ -179,7 +188,7 @@ const skillGroups = [
       },
       {
         name: "Kilocode",
-        icon: Code2,
+        icon: KiloCodeIcon,
         href: "https://kilocode.ai/",
       },
       {
@@ -189,7 +198,7 @@ const skillGroups = [
       },
       {
         name: "AWS",
-        icon: Code2,
+        icon: AwsIcon,
         href: "https://aws.amazon.com/",
       },
     ],
@@ -201,12 +210,12 @@ const skillGroups = [
     skills: [
       {
         name: "Figma",
-        icon: Code2,
+        icon: SiFigma,
         href: "https://www.figma.com/",
       },
       {
         name: "Photoshop",
-        icon: Code2,
+        icon: PhotoshopIcon,
         href: "https://www.adobe.com/products/photoshop.html",
       },
     ],

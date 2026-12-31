@@ -3,7 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 
+import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { LimitPinchZoom } from "@/components/layout/limit-pinch-zoom";
+import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 
 const geistSans = Geist({
@@ -32,11 +35,18 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground antialiased`}
       >
         <ThemeProvider>
-          <div className="mx-auto min-h-screen w-full max-w-[780px] border-x border-line">
-            <Header />
+          <LimitPinchZoom />
+          {/* Cuts the full-width lines at the window edge: no sideways scrollbar */}
+          <div className="overflow-x-clip">
+            <div className="mx-auto min-h-screen w-full max-w-[780px] border-x border-line">
+              <Header />
 
-            <main>{children}</main>
+              <main>{children}</main>
+
+              <Footer />
+            </div>
           </div>
+          <ScrollToTop />
         </ThemeProvider>
       </body>
     </html>

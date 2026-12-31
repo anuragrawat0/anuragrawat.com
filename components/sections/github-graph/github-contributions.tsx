@@ -77,7 +77,7 @@ export function GitHubContributions({
         <ContributionGraphFooter className="px-4">
           <ContributionGraphTotalCount>
             {({ totalCount, startDate, endDate }) => (
-              <div className="text-sm text-muted-foreground">
+              <div className="whitespace-normal text-sm text-muted-foreground">
                 {totalCount.toLocaleString("en")} contributions · {format(
                   new Date(`${startDate}T00:00:00`),
                   "MMM d, yyyy",
