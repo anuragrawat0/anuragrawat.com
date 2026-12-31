@@ -1,6 +1,7 @@
 "use client";
 import { CSSProperties, useRef, useState } from "react";
 import Image from "next/image";
+import { HatGlasses } from "lucide-react";
 import { isSoundMuted } from "@/lib/sound-preference";
 import { RotatingTitle } from "./rotating-title";
 type Profile = {
@@ -13,12 +14,12 @@ const profiles: Profile[] = [
   {
     name: "Anurag Rawat",
     role: "Software Engineer",
-    image: "/images/profile.jpg",
+    image: "/images/profile-square.webp",
   },
   {
     name: "nocturdev",
     role: "Software Engineer",
-    image: "/images/profile-alt.jpg",
+    image: "/images/profile-alt-bw.webp",
   },
 ];
 
@@ -49,7 +50,7 @@ export function ProfileSwitcher() {
   return (
     <div className="flex items-end gap-3">
       <div
-        className={`glitch-image-frame rounded-[12px] border border-neutral-400 p-[4px] transition duration-300 hover:brightness-90 dark:border-neutral-600 ${
+        className={`glitch-image-frame rounded-[12px] border border-neutral-400 transition duration-300 hover:brightness-90 dark:border-neutral-600 ${
           glitch ? "is-glitching" : ""
         }`}
         style={
@@ -58,15 +59,26 @@ export function ProfileSwitcher() {
           } as CSSProperties
         }
       >
-        <Image
-          src={profile.image}
-          alt="Profile"
-          width={100}
-          height={100}
-          priority
-          className={`rounded-[8px] size-[90px] select-none`}
-
-        />
+        {/* The gap is a border, not padding, so it stays even at every zoom level */}
+        <div className="border-4 border-transparent">
+          <div className="relative size-[90px] overflow-hidden rounded-[8px]">
+            <Image
+              src={profile.image}
+              alt="Profile"
+              width={720}
+              height={720}
+              priority
+              // One full-size file: resized copies turn blurry when the page is zoomed in
+              unoptimized
+              draggable={false}
+              className="size-full object-cover select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-[8px] inset-ring-1 inset-ring-foreground/15"
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex h-full flex-col justify-between py-1 select-none">
@@ -74,31 +86,24 @@ export function ProfileSwitcher() {
           type="button"
           onClick={switchProfile}
           aria-label="Switch profile"
-          className="mt-1 w-fit cursor-pointer text-muted-foreground transition-colors duration-300 hover:text-foreground"
+          className="mt-1 flex h-4 w-fit cursor-pointer items-center text-muted-foreground transition-colors duration-300 hover:text-foreground"
         >
-          <svg
-            stroke="currentColor"
-            fill="currentColor"
-            strokeWidth={0}
-            viewBox="0 0 512 512"
-            width={12}
-            height={12}
-            aria-hidden="true"
-            className={
-              activeProfile === 1
-                ? "text-foreground"
-                : "rotate-[120deg] text-muted-foreground transition-all duration-300"
-            }
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d={
-                activeProfile === 1
-                  ? "M448 256c0-106-86-192-192-192l0 384c106 0 192-86 192-192zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"
-                  : "M222.7 32.1c5 16.9-4.6 34.8-21.5 39.8C121.8 95.6 64 169.1 64 256c0 106 86 192 192 192s192-86 192-192c0-86.9-57.8-160.4-137.1-184.1c-16.9-5-26.6-22.9-21.5-39.8s22.9-26.6 39.8-21.5C434.9 42.1 512 140 512 256c0 141.4-114.6 256-256 256S0 397.4 0 256C0 140 77.1 42.1 182.9 10.6c16.9-5 34.8 4.6 39.8 21.5z"
-              }
+          {activeProfile === 1 ? (
+            <HatGlasses
+              aria-hidden="true"
+              strokeWidth={2.25}
+              className="size-4 text-foreground"
             />
-          </svg>
+          ) : (
+            <svg
+              viewBox="0 0 512 512"
+              fill="currentColor"
+              aria-hidden="true"
+              className="size-3 rotate-[120deg]"
+            >
+              <path d="M222.7 32.1c5 16.9-4.6 34.8-21.5 39.8C121.8 95.6 64 169.1 64 256c0 106 86 192 192 192s192-86 192-192c0-86.9-57.8-160.4-137.1-184.1c-16.9-5-26.6-22.9-21.5-39.8s22.9-26.6 39.8-21.5C434.9 42.1 512 140 512 256c0 141.4-114.6 256-256 256S0 397.4 0 256C0 140 77.1 42.1 182.9 10.6c16.9-5 34.8 4.6 39.8 21.5z" />
+            </svg>
+          )}
         </button>
 
         <div>
@@ -135,7 +140,7 @@ export function ProfileSwitcher() {
           </h1>
 
           <RotatingTitle
-            titles={["Software Engineer", "Freelancer", "Backend Developer"]}
+            titles={["Software Engineer", "Freelancer", "Full Stack Developer"]}
           />
         </div>
       </div>

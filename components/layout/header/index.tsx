@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { SearchDialog } from "@/components/layout/search-dialog";
 import { playToggleSound } from "@/components/sections/experience/toggle-sound";
+import { scrollIfCurrentUrl } from "@/lib/scroll-to-link";
 import type { SearchEntry } from "@/lib/search";
 import { HeaderNavigation } from "./navigation";
 import { SearchTrigger } from "./search-trigger";
@@ -24,19 +25,8 @@ export function Header({ searchEntries }: { searchEntries: SearchEntry[] }) {
       window.open(href, "_blank", "noopener,noreferrer");
     } else if (href.startsWith("mailto:")) {
       window.location.assign(href);
-    } else {
-      const { pathname, hash } = new URL(href, window.location.href);
-      const isCurrentUrl =
-        pathname === window.location.pathname && hash === window.location.hash;
-
-      if (!isCurrentUrl) {
-        router.push(href);
-      } else if (hash) {
-        // The router does not scroll again when the address stays the same
-        document.getElementById(hash.slice(1))?.scrollIntoView();
-      } else {
-        window.scrollTo({ top: 0 });
-      }
+    } else if (!scrollIfCurrentUrl(href)) {
+      router.push(href);
     }
   }
 
@@ -58,10 +48,18 @@ export function Header({ searchEntries }: { searchEntries: SearchEntry[] }) {
 
   return (
     <>
-      <header className="relative h-15">
+      {/* Stays at the top while scrolling. Its height is also in globals.css,
+          so section links stop below it */}
+      <header className="sticky top-0 z-40 h-15">
+        {/* Covers the page across the whole window, not just the column */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 border-y border-line"
+          className="pointer-events-none absolute inset-y-0 left-1/2 -z-1 w-screen -translate-x-1/2 border-y border-line bg-background"
+        />
+        {/* The column's side lines, which the cover above hides */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -inset-x-px -z-1 border-x border-line"
         />
 
         <div className="flex h-full items-center justify-between px-4">

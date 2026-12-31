@@ -16,12 +16,12 @@ const navigation = [
   { name: "Projects", href: "/#projects" },
 ];
 
-// Replace YOUR_USERNAME and YOUR_ID here and in introduction/social-links.tsx
+// The same links are in introduction/social-links.tsx and layout/search-links.ts
 const connect = [
-  { name: "X", href: "https://x.com/YOUR_USERNAME", icon: PiXLogoDuotone },
+  { name: "X", href: "https://x.com/nocturdev", icon: PiXLogoDuotone },
   {
     name: "LinkedIn",
-    href: "https://www.linkedin.com/in/YOUR_USERNAME",
+    href: "https://www.linkedin.com/in/anurag-rawat-93964a37b/",
     icon: PiLinkedinLogoDuotone,
   },
   {
@@ -31,7 +31,7 @@ const connect = [
   },
   {
     name: "Discord",
-    href: "https://discord.com/users/YOUR_ID",
+    href: "https://discord.com/users/1011660964044742707",
     icon: PiDiscordLogoDuotone,
   },
   {
@@ -46,10 +46,9 @@ const labelClass =
 
 export function Footer() {
   return (
+    // The line above comes from the last section of the page.
     // Each mt-4 leaves the gap between a pair of double lines
-    <footer className="relative mt-4 w-full font-sans">
-      <FullWidthLine className="top-0" />
-
+    <footer className="relative w-full font-sans">
       <div className="relative flex flex-col gap-8 px-4 py-8 sm:flex-row sm:justify-between">
         <nav aria-label="Footer navigation" className="flex flex-col gap-4">
           <p className={labelClass}>Navigate</p>

@@ -1,4 +1,7 @@
 import { FileText, Mail } from "lucide-react";
+import Link from "next/link";
+
+import { SolidButtonFace, solidButton } from "@/components/ui/solid-button";
 
 import { SocialLinks } from "./social-links";
 
@@ -28,19 +31,19 @@ export function Introduction() {
         </div>
 
         <div className="flex flex-wrap gap-2 pt-5">
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-fit items-center gap-1.5 rounded-[9px] border border-2 bg-foreground px-2.5 py-1.5 text-sm font-medium text-background transition-colors duration-300 hover:opacity-90"
+          <Link
+            href="/resume"
+            className={solidButton}
           >
-            <FileText className="size-4" />
-            Resume
-          </a>
+            <SolidButtonFace>
+              <FileText className="size-4" />
+              Resume
+            </SolidButtonFace>
+          </Link>
 
           <a
             href="mailto:anuragrawat0608@gmail.com"
-            className="flex w-fit items-center gap-1.5 rounded-[9px] border border-2 bg-muted px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-300 hover:bg-muted-foreground/10"
+            className="flex w-fit items-center gap-1.5 rounded-[9px] border border-2 bg-muted px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-300 hover:bg-muted-foreground/10 hover:text-foreground"
           >
             <Mail className="size-[18px]" />
             Send an email

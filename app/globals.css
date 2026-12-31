@@ -134,6 +134,8 @@
   }
   html {
     @apply font-sans;
+    /* Section links stop below the fixed header, with their lines overlapping */
+    scroll-padding-top: calc(--spacing(15) - 1px);
   }
 }
 

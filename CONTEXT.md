@@ -23,9 +23,9 @@ Next.js 16.3.8 (App Router, Turbopack), React 19, Tailwind v4, `motion`, `lucide
 
 | Site | What we took from it |
 |---|---|
-| [chanhdai.com](https://chanhdai.com) ([source](https://github.com/ncdai/chanhdai.com), MIT) | Thin full-width layout lines and their colour, square project covers, blog rows based on his Education section, thin scrollbar, scroll-to-top button, look of the search box |
+| [chanhdai.com](https://chanhdai.com) ([source](https://github.com/ncdai/chanhdai.com), MIT) | Thin full-width layout lines and their colour, square project covers, blog rows based on his Education section, thin scrollbar, scroll-to-top button, look of the search box, fixed navbar, copy sound |
 | [rinkitadhana.com](https://rinkitadhana.com) | Profile photo glitch, Experience boxes with a double border, dropdown click sound, "View All" button, newsletter form, speaker button, search box sound |
-| [ramx.in](https://ramx.in) | Blog tags, date and "Read more", footer (Navigate, Connect, copyright, last updated), how search works |
+| [ramx.in](https://ramx.in) | Blog tags, date and "Read more", footer (Navigate, Connect, copyright, last updated), how search works, resume page |
 | Medium | Blog row shape: text on the left, image on the right |
 | [Kibo UI](https://www.kibo-ui.com/components/contribution-graph) | GitHub contribution graph |
 
@@ -34,7 +34,7 @@ We copy the look, not everything. The usual changes are solid lines instead of d
 ## Page order
 
 `app/page.tsx`: Hero (profile, introduction, info), GitHub graph, Skills, Experience, Projects, Blog, Newsletter.
-`app/layout.tsx`: theme, pinch limit, 780px column, empty space with a double line (mirrors the end of the footer), header, page, footer, scroll-to-top button.
+`app/layout.tsx`: theme, pinch limit, 780px column, empty space (the navbar's own top line closes it, so one line, not a double), header, page, footer, scroll-to-top button.
 
 ## Shared patterns
 
@@ -48,7 +48,7 @@ We copy the look, not everything. The usual changes are solid lines instead of d
 
 ### Double-border boxes
 
-Used for the Experience icons, "View All" and the newsletter. Outer border with a 10px radius, a 2px gap, inner border with an 8px radius. Colours are `#d1d1d1` in light mode and `#313131` in dark mode. The gap is `border-2 border-transparent`, not padding, so it stays even on all sides at every zoom.
+Used for the Experience icons, "View All", the newsletter, and the Resume and Download buttons (`components/ui/solid-button.tsx`, same colours as Subscribe, only the colour changes on hover). Outer border with a 10px radius, a 2px gap, inner border with an 8px radius. Colours are `#d1d1d1` in light mode and `#313131` in dark mode. The gap is `border-2 border-transparent`, not padding, so it stays even on all sides at every zoom.
 
 ### Images
 
@@ -78,8 +78,32 @@ Covers use `unoptimized` with one full-size file, because the resized copies loo
 - The form sends nothing. A valid email shows "Sign-ups are not open yet.", lined up with the text inside the box.
 
 **Footer** (`components/layout/footer.tsx`)
-- Starts with a double line and has no main heading. Navigate and Connect, then the copyright and last updated date with a double line above and below, then a plain empty space.
+- Starts with a single line, which is the last section's bottom line, and has no main heading. Navigate and Connect, then the copyright and last updated date with a double line above and below, then a plain empty space.
 - The last updated date is the day of the last build in India time, set as `LAST_UPDATED` in `next.config.ts`.
+
+**Navbar** (`components/layout/header/index.tsx`)
+- Fixed at the top while scrolling, like chanhdai's: solid background across the whole window, no blur.
+- It is 60px tall (`h-15`). `scroll-padding-top` in `globals.css` uses the same height, so section links stop below it. Change both together.
+- `lib/scroll-to-link.ts` makes a link scroll even when its address is already the current one. Next.js does nothing in that case.
+
+**Profile** (`components/sections/hero/profile-switch.tsx`)
+- Pictures must be square: the old ones were tall photos squeezed into a square.
+- `profile-square.webp` is `profile.jpg` cropped to a square with the face in the middle, in full colour. A line-art sketch was tried and rejected: keep the real photo.
+- `profile-alt-bw.webp` is `profile-alt.jpg` cropped to a square, in high-contrast black and white like rinkit's Gruz.
+- The switch button shows a hat and glasses for nocturdev, because rinkit's half circle is the same as our dark mode icon.
+
+**Resume page** (`app/resume/page.tsx`)
+- Opens in the same tab from the Resume button. Like ramx's, but the PDF is `public/resume.pdf`, not Google Drive. Same lines, navbar and footer as the home page.
+- No line between the Download row and the resume box. The text and the button line up with the edges of the white sheet, not the dark box.
+- `resume-viewer.tsx` shows the resume as a picture on every device, inside a dark box like ramx's: "Page 1 / 1", zoom out, whole page or full width (zooms to 2x on phones, where the whole page already fits), zoom in, and an open in new tab button that opens the PDF. No added package.
+- The links on the picture are placed by hand over the text. **When the resume changes, replace `public/resume.pdf` and `public/images/resume.webp` (2550x3300), and check `links` and `PAGES` in `resume-viewer.tsx`.**
+
+**Info** (`components/sections/info/`)
+- Copying the phone number plays two soft glass notes matched to chanhdai's copy sound. Generated in `toggle-sound.ts` like the others, so there is no audio file or added package.
+
+**Social links**
+- They and "Send an email" are grey like the skill badges and turn dark on hover, with their own light grey background.
+- The same links are in three places: `components/layout/footer.tsx`, `components/sections/introduction/social-links.tsx` and `components/layout/search-links.ts`.
 
 **Search box** (`components/layout/search-dialog.tsx`)
 - Looks like chanhdai's command menu, but with curved corners, a visible scrollbar, and a bottom bar with "Search across my portfolio" on the left and an ESC button on the right. No logo and no "Go to page".
@@ -88,7 +112,6 @@ Covers use `unoptimized` with one full-size file, because the resized copies loo
 - Opening it plays a short tick modelled on rinkit's, generated in `toggle-sound.ts`. Closing is silent, like rinkit's.
 - "GitHub activity" stops with the graph mid-screen. The graph is short, so at the top of the screen it looked like the link led to Skills.
 - `search-links.ts` holds the links shown while the box is empty. Rows are an icon and text only, without chanhdai's `G H` style shortcuts.
-- X, LinkedIn, Discord and Resume are left out until their links work.
 
 **Speaker button** (`components/layout/header/sound-toggle.tsx`)
 - Has a line on both sides and does not move when pressed.
@@ -100,15 +123,11 @@ Covers use `unoptimized` with one full-size file, because the resized copies loo
 
 ## Still to do
 
-- [ ] Real X, LinkedIn and Discord links in `components/layout/footer.tsx`. They still say `YOUR_USERNAME` or `YOUR_ID`.
-- [ ] The same three links, plus GitHub, in `components/sections/introduction/social-links.tsx`.
-- [ ] `public/resume.pdf` does not exist, so the Resume button is broken.
 - [ ] Connect the newsletter form to an email service. None has been chosen.
 - [ ] Blog page and post pages, then link "View All" and "Read more".
 - [ ] Replace the two placeholder posts.
 - [ ] Project links.
-- [ ] Add X, LinkedIn, Discord and Resume to `components/layout/search-links.ts` once they work.
-- [ ] The visitor count in `components/sections/hero/profile.tsx` is a fixed "4.5k", not a real count.
+- [ ] The visitor count in `components/sections/hero/profile.tsx` is a fixed "4.5k", not a real count. Connect GoatCounter once the site is deployed: it needs the live address, and the site code from the account.
 
 Offered but not decided: smooth scroll for the scroll-to-top button, colour covers on phones (they have no hover), a MySQL dolphin icon, brand colours on the Experience icons, removing the grey behind blog tags.
 

@@ -33,6 +33,22 @@ const clicks = {
   },
 } satisfies Record<string, Click>;
 
+// Something copied: two soft glass notes, the second starting over the first.
+// Matched to chanhdai's copy sound (the "glass" success sound of
+// @anaarsonist/ruido, MIT)
+const chime = {
+  volume: 1,
+  duration: 1,
+  attack: 0.0025,
+  // [start in seconds, frequency in Hz, level, fade in seconds]
+  notes: [
+    [0, 1046.5, 0.105, 0.099],
+    [0.075, 1567.98, 0.056, 0.114],
+  ],
+} as const;
+
+type SoundName = keyof typeof clicks | "copied";
+
 const DURATION = 0.03;
 const NOISE_LEVEL = 0.6;
 const NOISE_FADE = 0.0004;
@@ -47,7 +63,7 @@ let context: AudioContext | undefined;
 let wakeBuffer: AudioBuffer | undefined;
 let lastPlayed = -Infinity;
 let readyAt = 0;
-const buffers = new Map<keyof typeof clicks, AudioBuffer>();
+const buffers = new Map<SoundName, AudioBuffer>();
 
 export function renderClick(name: keyof typeof clicks, sampleRate: number) {
   const samples = new Float32Array(Math.ceil(sampleRate * DURATION));
@@ -64,6 +80,23 @@ export function renderClick(name: keyof typeof clicks, sampleRate: number) {
     }
 
     samples[i] = value;
+  }
+
+  return samples;
+}
+
+export function renderChime(sampleRate: number) {
+  const samples = new Float32Array(Math.ceil(sampleRate * chime.duration));
+
+  for (const [start, frequency, level, fade] of chime.notes) {
+    for (let i = Math.ceil(start * sampleRate); i < samples.length; i++) {
+      const time = i / sampleRate - start;
+      const loudness =
+        time < chime.attack
+          ? time / chime.attack
+          : Math.exp(-(time - chime.attack) / fade);
+      samples[i] += level * loudness * Math.sin(2 * Math.PI * frequency * time);
+    }
   }
 
   return samples;
@@ -111,7 +144,7 @@ export function wakeToggleSound() {
   }
 }
 
-export function playToggleSound(name: keyof typeof clicks) {
+export function playToggleSound(name: SoundName) {
   if (isSoundMuted()) return;
   wakeToggleSound();
   if (!context) return;
@@ -119,15 +152,19 @@ export function playToggleSound(name: keyof typeof clicks) {
   try {
     let buffer = buffers.get(name);
     if (!buffer) {
-      const samples = renderClick(name, context.sampleRate);
+      const samples =
+        name === "copied"
+          ? renderChime(context.sampleRate)
+          : renderClick(name, context.sampleRate);
       buffer = context.createBuffer(1, samples.length, context.sampleRate);
       buffer.copyToChannel(samples, 0);
       buffers.set(name, buffer);
     }
 
-    play(context, buffer, clicks[name].volume, readyAt);
+    const { volume } = name === "copied" ? chime : clicks[name];
+    play(context, buffer, volume, readyAt);
     lastPlayed = performance.now();
   } catch {
-    // No audio available: the dropdown still works silently
+    // No audio available: everything still works silently
   }
 }

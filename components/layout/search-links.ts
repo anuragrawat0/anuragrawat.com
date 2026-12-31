@@ -1,6 +1,7 @@
 import {
   Activity,
   BriefcaseBusiness,
+  FileText,
   FolderCode,
   House,
   Layers,
@@ -9,8 +10,9 @@ import {
   Send,
   type LucideIcon,
 } from "lucide-react";
-import { SiGithub } from "react-icons/si";
 import type { IconType } from "react-icons";
+import { FaLinkedin } from "react-icons/fa";
+import { SiDiscord, SiGithub, SiX } from "react-icons/si";
 
 export type SearchLink = {
   title: string;
@@ -27,6 +29,7 @@ export const searchLinkGroups: { heading: string; links: SearchLink[] }[] = [
       { title: "Projects", href: "/#projects", icon: FolderCode },
       { title: "Work", href: "/#work", icon: BriefcaseBusiness },
       { title: "Blog", href: "/#blog", icon: Newspaper },
+      { title: "Resume", href: "/resume", icon: FileText },
     ],
   },
   {
@@ -44,6 +47,17 @@ export const searchLinkGroups: { heading: string; links: SearchLink[] }[] = [
         title: "GitHub",
         href: "https://github.com/anuragrawat0",
         icon: SiGithub,
+      },
+      { title: "X (Twitter)", href: "https://x.com/nocturdev", icon: SiX },
+      {
+        title: "LinkedIn",
+        href: "https://www.linkedin.com/in/anurag-rawat-93964a37b/",
+        icon: FaLinkedin,
+      },
+      {
+        title: "Discord",
+        href: "https://discord.com/users/1011660964044742707",
+        icon: SiDiscord,
       },
       { title: "Email", href: "mailto:anuragrawat0608@gmail.com", icon: Mail },
     ],

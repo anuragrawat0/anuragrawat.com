@@ -8,7 +8,6 @@ import { Header } from "@/components/layout/header";
 import { LimitPinchZoom } from "@/components/layout/limit-pinch-zoom";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { FullWidthLine } from "@/components/sections/projects";
 import { searchEntries } from "@/lib/search-entries";
 
 const geistSans = Geist({
@@ -22,7 +21,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Anurag Rawat",
+  title: { default: "Anurag Rawat", template: "%s | Anurag Rawat" },
   description: "Personal portfolio website",
 };
 
@@ -41,11 +40,8 @@ export default function RootLayout({
           {/* Cuts the full-width lines at the window edge: no sideways scrollbar */}
           <div className="overflow-x-clip">
             <div className="mx-auto min-h-screen w-full max-w-[780px] border-x border-line">
-              {/* Empty space at the start of the page, like the one that ends the footer.
-                  mb-4 leaves the gap between the double lines */}
-              <div aria-hidden="true" className="relative mb-4 h-28">
-                <FullWidthLine className="bottom-0" />
-              </div>
+              {/* Empty space at the start of the page */}
+              <div aria-hidden="true" className="h-28" />
 
               <Header searchEntries={searchEntries} />
 

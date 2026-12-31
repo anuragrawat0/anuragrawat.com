@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { scrollIfCurrentUrl } from "@/lib/scroll-to-link";
+
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Projects", href: "/#projects" },
@@ -14,6 +16,7 @@ export function HeaderNavigation() {
         <Link
           key={item.name}
           href={item.href}
+          onNavigate={() => scrollIfCurrentUrl(item.href)}
           className="font-sans text-sm font-medium tracking-wide text-foreground transition-opacity duration-200 hover:opacity-100 opacity-75"
         >
           {item.name}

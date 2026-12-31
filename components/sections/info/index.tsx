@@ -11,6 +11,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import {
+  playToggleSound,
+  wakeToggleSound,
+} from "@/components/sections/experience/toggle-sound";
+
 import { CurrentLocalTime } from "./current-local-time";
 
 type InfoItem = {
@@ -53,6 +58,7 @@ function CopyButton({ value }: { value: string }) {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      playToggleSound("copied");
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
       setCopied(false);
@@ -66,6 +72,9 @@ function CopyButton({ value }: { value: string }) {
       type="button"
       aria-label={copied ? "Copied" : "Copy phone number"}
       title={copied ? "Copied" : "Copy"}
+      onPointerEnter={wakeToggleSound}
+      onPointerDown={wakeToggleSound}
+      onFocus={wakeToggleSound}
       onClick={copyToClipboard}
       className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 group-has-focus-visible:opacity-100 pointer-coarse:opacity-100"
     >
