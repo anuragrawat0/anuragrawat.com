@@ -17,13 +17,26 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { search, splitMatches, type SearchEntry } from "@/lib/search";
+import {
+  search,
+  splitMatches,
+  type SearchLine,
+  type SearchResult,
+  type SearchEntry,
+} from "@/lib/search";
+import type { SearchTarget } from "@/lib/show-on-page";
 
 import { searchLinkGroups } from "./search-links";
 
 const LAST_SEARCH_KEY = "last-search";
 
-type LastSearch = { href: string; label: string; query: string };
+type LastSearch = {
+  href: string;
+  label: string;
+  query: string;
+  /** The text the search led to. Missing when it led to a whole page */
+  line?: string;
+};
 
 const linkEntries: SearchEntry[] = searchLinkGroups.flatMap(
   ({ heading, links }) =>
@@ -40,7 +53,7 @@ type SearchDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   entries: SearchEntry[];
-  onNavigate: (href: string) => void;
+  onNavigate: (href: string, target?: SearchTarget) => void;
 };
 
 // Looks like the command menu from https://github.com/ncdai/chanhdai.com (MIT)
@@ -61,9 +74,9 @@ export function SearchDialog({
     listRef.current?.scrollTo({ top: 0 });
   }
 
-  function handleSelect(href: string) {
+  function handleSelect(href: string, target?: SearchTarget) {
     onOpenChange(false);
-    onNavigate(href);
+    onNavigate(href, target);
   }
 
   return (
@@ -115,7 +128,7 @@ type SearchListProps = {
   listRef: RefObject<HTMLDivElement | null>;
   entries: SearchEntry[];
   query: string;
-  onSelect: (href: string) => void;
+  onSelect: (href: string, target?: SearchTarget) => void;
 };
 
 // Mounts each time the box opens, so it always reads the newest last search
@@ -125,9 +138,26 @@ function SearchList({ listRef, entries, query, onSelect }: SearchListProps) {
   const isEmpty = query.trim() === "";
   const results = search(allEntries, query);
 
-  function selectResult({ href, title }: SearchEntry) {
-    saveLastSearch({ href, label: title, query: query.trim() });
-    onSelect(href);
+  function openResult({ href, query, line }: LastSearch) {
+    onSelect(href, line === undefined ? undefined : { line, query });
+  }
+
+  // Leads to the words in the clicked line. The title row leads to the title,
+  // or to the first match on its page when the title itself does not match
+  function selectResult({ entry, matches }: SearchResult, line?: SearchLine) {
+    const isMenuLink = entry.lines.length === 0;
+    const isTitleMatch = splitMatches(entry.title, query).length > 1;
+    const firstMatch = matches.find(({ href }) => !href) ?? matches.at(0);
+    const target = line ?? (isTitleMatch ? { text: entry.title } : firstMatch);
+
+    const lastSearch: LastSearch = {
+      href: target?.href ?? entry.href,
+      label: entry.title,
+      query: query.trim(),
+      line: isMenuLink ? undefined : target?.text,
+    };
+    saveLastSearch(lastSearch);
+    openResult(lastSearch);
   }
 
   return (
@@ -140,11 +170,15 @@ function SearchList({ listRef, entries, query, onSelect }: SearchListProps) {
           <>
             {/* Hidden if the page it points to is gone */}
             {lastSearch &&
-              allEntries.some(({ href }) => href === lastSearch.href) && (
+              allEntries.some((entry) =>
+                [entry, ...entry.lines].some(
+                  ({ href }) => href === lastSearch.href,
+                ),
+              ) && (
                 <CommandGroup heading="Last searched">
                   <CommandItem
                     value="last-search"
-                    onSelect={() => onSelect(lastSearch.href)}
+                    onSelect={() => openResult(lastSearch)}
                     className="flex-col items-stretch gap-0.5"
                   >
                     <span className="truncate font-medium">
@@ -186,7 +220,7 @@ function SearchList({ listRef, entries, query, onSelect }: SearchListProps) {
               <div key={entry.id} className="not-first:mt-1">
                 <CommandItem
                   value={entry.id}
-                  onSelect={() => selectResult(entry)}
+                  onSelect={() => selectResult({ entry, matches })}
                   className="flex-col items-stretch gap-0.5"
                 >
                   <span className="text-xs text-muted-foreground">
@@ -202,12 +236,12 @@ function SearchList({ listRef, entries, query, onSelect }: SearchListProps) {
                   <div className="ml-2.5 border-l pl-1">
                     {matches.map((line) => (
                       <CommandItem
-                        key={line}
-                        value={`${entry.id}: ${line}`}
-                        onSelect={() => selectResult(entry)}
+                        key={line.text}
+                        value={`${entry.id}: ${line.text}`}
+                        onSelect={() => selectResult({ entry, matches }, line)}
                       >
                         <span className="text-foreground/80">
-                          <Highlight text={line} query={query} />
+                          <Highlight text={line.text} query={query} />
                         </span>
                       </CommandItem>
                     ))}
@@ -243,7 +277,8 @@ function readLastSearch(): LastSearch | null {
     const isValid = [saved?.href, saved?.label, saved?.query].every(
       (value) => typeof value === "string",
     );
-    return isValid ? saved : null;
+    if (!isValid) return null;
+    return typeof saved.line === "string" ? saved : { ...saved, line: undefined };
   } catch {
     return null;
   }

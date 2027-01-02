@@ -29,9 +29,9 @@ export function ScrollToTop() {
       type="button"
       aria-label="Scroll to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
-      className={`fixed right-4 bottom-[calc(var(--bottom)+env(safe-area-inset-bottom,0px))] z-40 flex size-8 cursor-pointer items-center justify-center rounded-[8px] border border-foreground bg-background text-foreground transition-[background-color,opacity,visibility] duration-300 [--bottom:0.5rem] hover:bg-muted sm:[--bottom:1rem] lg:right-8 lg:[--bottom:2rem] dark:border-muted-foreground ${visibility}`}
+      className={`group fixed right-4 bottom-[calc(var(--bottom)+env(safe-area-inset-bottom,0px))] z-40 flex size-8 cursor-pointer items-center justify-center rounded-[8px] border-2 border-foreground bg-background text-foreground transition-[background-color,opacity,visibility] duration-300 [--bottom:0.5rem] hover:bg-muted sm:[--bottom:1rem] lg:right-8 lg:[--bottom:2rem] dark:border-muted-foreground dark:hover:border-foreground ${visibility}`}
     >
-      <ArrowUp aria-hidden="true" strokeWidth={1.75} className="size-4" />
+      <ArrowUp aria-hidden="true" className="size-4 stroke-[1.75] group-hover:stroke-[2.75]" />
     </button>
   );
 }

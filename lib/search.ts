@@ -1,3 +1,9 @@
+export type SearchLine = {
+  text: string;
+  /** Only when this text is on another page than the entry */
+  href?: string;
+};
+
 export type SearchEntry = {
   id: string;
   /** Shown above the title, e.g. "Blog" */
@@ -5,13 +11,13 @@ export type SearchEntry = {
   title: string;
   href: string;
   /** Other text on the page that belongs to this entry */
-  lines: readonly string[];
+  lines: readonly SearchLine[];
 };
 
 export type SearchResult = {
   entry: SearchEntry;
   /** The lines that contain the search, listed under the title */
-  matches: string[];
+  matches: SearchLine[];
 };
 
 function getTerms(query: string) {
@@ -31,13 +37,13 @@ export function search(
 
   for (const entry of entries) {
     const title = entry.title.toLowerCase();
-    const text = [entry.section, entry.title, ...entry.lines]
+    const text = [entry.section, entry.title, ...entry.lines.map(({ text }) => text)]
       .join("\n")
       .toLowerCase();
     if (!terms.every((term) => text.includes(term))) continue;
 
-    const matches = entry.lines.filter((line) => {
-      const lowerLine = line.toLowerCase();
+    const matches = entry.lines.filter(({ text }) => {
+      const lowerLine = text.toLowerCase();
       return terms.some((term) => lowerLine.includes(term));
     });
     const group = terms.some((term) => title.includes(term)) ? inTitle : inText;

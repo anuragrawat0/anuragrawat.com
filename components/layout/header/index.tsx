@@ -5,6 +5,7 @@ import { SearchDialog } from "@/components/layout/search-dialog";
 import { playToggleSound } from "@/components/sections/experience/toggle-sound";
 import { scrollIfCurrentUrl } from "@/lib/scroll-to-link";
 import type { SearchEntry } from "@/lib/search";
+import { showOnPage, type SearchTarget } from "@/lib/show-on-page";
 import { HeaderNavigation } from "./navigation";
 import { SearchTrigger } from "./search-trigger";
 import { SoundToggle } from "./sound-toggle";
@@ -20,7 +21,7 @@ export function Header({ searchEntries }: { searchEntries: SearchEntry[] }) {
     setSearchOpen(true);
   }
 
-  function navigate(href: string) {
+  function navigate(href: string, target?: SearchTarget) {
     if (href.startsWith("http")) {
       window.open(href, "_blank", "noopener,noreferrer");
     } else if (href.startsWith("mailto:")) {
@@ -28,6 +29,7 @@ export function Header({ searchEntries }: { searchEntries: SearchEntry[] }) {
     } else if (!scrollIfCurrentUrl(href)) {
       router.push(href);
     }
+    if (target) showOnPage(href, target);
   }
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {

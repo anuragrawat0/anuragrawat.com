@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { IconType } from "react-icons";
 
@@ -19,13 +20,35 @@ export type Project = {
   description: string;
   image: string;
   technologies: ProjectTechnology[];
-  live?: boolean;
-  href?: string;
+  /** What was built. Text between ** ** is bold. */
+  points: string[];
+  /** The code on GitHub. Leave out when it is not public. */
+  source?: string;
+  /** The running site. Leave out when it is not live. */
+  website?: string;
 };
 
-/** Lets the search box link straight to a project. */
+export function getProjectSlug(project: Project) {
+  return slugify(project.name);
+}
+
+export function getProjectHref(project: Project) {
+  return `/projects/${getProjectSlug(project)}`;
+}
+
+/** Lets a link point straight to a card. */
 export function getProjectId(project: Project) {
-  return `project-${slugify(project.name)}`;
+  return `project-${getProjectSlug(project)}`;
+}
+
+/** A box kept free for a project that is not added yet. Same height as a card. */
+export function EmptyProjectCard() {
+  return (
+    <div aria-hidden="true" className="p-2">
+      <div className="aspect-1200/630 w-full bg-muted/40 inset-ring-1 inset-ring-foreground/10" />
+      <div className="h-30" />
+    </div>
+  );
 }
 
 export function ProjectCard({ project }: { project: Project }) {
@@ -39,7 +62,7 @@ export function ProjectCard({ project }: { project: Project }) {
           height={630}
           // One full-size file: resized copies turn blurry when the page is zoomed in
           unoptimized
-          className="aspect-1200/630 w-full object-cover object-top grayscale will-change-[filter,scale] transition-[filter,scale] duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] group-focus-within/project:grayscale-0 group-hover/project:grayscale-0 motion-safe:group-hover/project:scale-[1.02]"
+          className="aspect-1200/630 w-full object-cover object-top grayscale touch:grayscale-0 will-change-[filter,scale] transition-[filter,scale] duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] group-focus-within/project:grayscale-0 group-hover/project:grayscale-0 motion-safe:group-hover/project:scale-[1.02]"
         />
         <div
           aria-hidden="true"
@@ -53,46 +76,18 @@ export function ProjectCard({ project }: { project: Project }) {
             {project.name}
           </h3>
 
-          <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-            {project.live && (
-              <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <span aria-hidden="true" className="live-glow size-1.5 rounded-full bg-green-500" />
-                Live
-              </span>
-            )}
-            <span className="tabular-nums">{project.year}</span>
-          </div>
+          <ProjectMeta project={project} />
         </div>
 
         <p className="mt-1.5 text-sm text-muted-foreground">{project.description}</p>
 
         <div className="mt-auto flex items-center justify-between pt-4">
-          <ul aria-label="Technologies" className="flex items-center -space-x-1">
-            {project.technologies.map(({ name, icon: Icon, color }) => (
-              <li
-                key={name}
-                className="flex"
-                style={{ "--brand": color ?? "var(--foreground)" } as CSSProperties}
-              >
-                <TechnologyBadge
-                  name={name}
-                  icon={
-                    <Icon
-                      aria-hidden="true"
-                      className="size-4 text-muted-foreground transition-colors duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] group-focus-within/project:text-(--brand) group-hover/project:text-(--brand)"
-                    />
-                  }
-                />
-              </li>
-            ))}
-          </ul>
+          <ProjectTechnologies project={project} />
 
-          {project.href && (
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,translate] duration-300 group-focus-within/project:translate-x-0 group-focus-within/project:opacity-100 group-hover/project:translate-x-0 group-hover/project:opacity-100"
-            />
-          )}
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,translate] duration-300 group-focus-within/project:translate-x-0 group-focus-within/project:opacity-100 group-hover/project:translate-x-0 group-hover/project:opacity-100"
+          />
         </div>
       </div>
     </>
@@ -100,19 +95,53 @@ export function ProjectCard({ project }: { project: Project }) {
 
   return (
     <article id={getProjectId(project)} className="group/project relative h-full transition-colors duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] hover:bg-muted/50">
-      {project.href ? (
-        <a
-          href={project.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={project.name}
-          className="flex h-full flex-col p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          {content}
-        </a>
-      ) : (
-        <div className="flex h-full flex-col p-2">{content}</div>
-      )}
+      <Link
+        href={getProjectHref(project)}
+        aria-label={project.name}
+        className="flex h-full flex-col p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        {content}
+      </Link>
     </article>
+  );
+}
+
+/** The live dot and the year. A project is live when it has a website. */
+export function ProjectMeta({ project }: { project: Project }) {
+  return (
+    <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+      {project.website && (
+        <span className="flex items-center gap-1.5 font-medium text-foreground">
+          <span aria-hidden="true" className="live-glow size-1.5 rounded-full bg-green-500" />
+          Live
+        </span>
+      )}
+      <span className="tabular-nums">{project.year}</span>
+    </div>
+  );
+}
+
+/** Icons that take their brand colour when the group/project around them is hovered. */
+export function ProjectTechnologies({ project }: { project: Project }) {
+  return (
+    <ul aria-label="Technologies" className="flex items-center -space-x-1">
+      {project.technologies.map(({ name, icon: Icon, color }) => (
+        <li
+          key={name}
+          className="flex"
+          style={{ "--brand": color ?? "var(--foreground)" } as CSSProperties}
+        >
+          <TechnologyBadge
+            name={name}
+            icon={
+              <Icon
+                aria-hidden="true"
+                className="size-4 text-muted-foreground touch:text-(--brand) transition-colors duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] group-focus-within/project:text-(--brand) group-hover/project:text-(--brand)"
+              />
+            }
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

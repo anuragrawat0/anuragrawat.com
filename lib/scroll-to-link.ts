@@ -1,17 +1,21 @@
 /**
- * The router does nothing when a link's address is already the current one.
- * This scrolls back to the link's target in that case, and returns true.
+ * Handles the links the router gets wrong, and returns true when it did:
+ * - the address is already the current one: the router does nothing
+ * - only the #section goes away, "/" from "/#work": the router stays at #work
  */
 export function scrollIfCurrentUrl(href: string) {
-  const { pathname, hash } = new URL(href, window.location.href);
-  const isCurrentUrl =
-    pathname === window.location.pathname && hash === window.location.hash;
-  if (!isCurrentUrl) return false;
+  const { pathname, search, hash } = new URL(href, window.location.href);
+  const isCurrentPage =
+    pathname === window.location.pathname && search === window.location.search;
+  if (!isCurrentPage) return false;
 
-  if (hash) {
-    document.getElementById(hash.slice(1))?.scrollIntoView();
-  } else {
+  if (!hash) {
+    if (window.location.hash) window.history.pushState(null, "", href);
     window.scrollTo({ top: 0 });
+    return true;
   }
+
+  if (hash !== window.location.hash) return false;
+  document.getElementById(hash.slice(1))?.scrollIntoView();
   return true;
 }

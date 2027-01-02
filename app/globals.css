@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Phones and tablets: no hover, so what hovering reveals has to show by itself */
+@custom-variant touch {
+  @media (hover: none), (pointer: coarse) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -137,6 +144,12 @@
     /* Section links stop below the fixed header, with their lines overlapping */
     scroll-padding-top: calc(--spacing(15) - 1px);
   }
+}
+
+/* The words a search result led to, in the colour the search box uses */
+::highlight(search-result) {
+  background-color: color-mix(in oklab, var(--color-amber-400) 45%, transparent);
+  color: var(--foreground);
 }
 
 /* Search results: the text fades out at the top and bottom while there is more
@@ -471,25 +484,6 @@
   100% {
     transform: translate(0);
   }
-}
-
-@keyframes opportunity-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 rgb(59 130 246 / 0),
-      0 0 0 1px rgb(59 130 246 / 0.15);
-  }
-
-  50% {
-    box-shadow:
-      0 0 12px 2px rgb(59 130 246 / 0.25),
-      0 0 0 1px rgb(59 130 246 / 0.45);
-  }
-}
-
-.opportunity-glow {
-  animation: opportunity-glow 2s ease-in-out infinite;
 }
 
 @keyframes live-glow {

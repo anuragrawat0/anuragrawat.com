@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   PiDiscordLogoDuotone,
   PiEnvelopeSimpleDuotone,
@@ -9,11 +8,14 @@ import {
 
 import { FullWidthLine } from "@/components/sections/projects";
 
+import { NavigationLink } from "./navigation-link";
+
+// Same addresses as the navbar, in header/navigation.tsx
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Work", href: "/#work" },
-  { name: "Blog", href: "/#blog" },
-  { name: "Projects", href: "/#projects" },
+  { name: "Blog", href: "/blog" },
+  { name: "Projects", href: "/projects" },
 ];
 
 // The same links are in introduction/social-links.tsx and layout/search-links.ts
@@ -54,13 +56,13 @@ export function Footer() {
           <p className={labelClass}>Navigate</p>
           <div className="flex flex-wrap gap-x-6 gap-y-1">
             {navigation.map((item) => (
-              <Link
+              <NavigationLink
                 key={item.name}
                 href={item.href}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {item.name}
-              </Link>
+              </NavigationLink>
             ))}
           </div>
         </nav>

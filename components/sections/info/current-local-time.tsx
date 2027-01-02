@@ -140,6 +140,14 @@ function getInlineScript(timeZone: string, ids: ClockIds) {
   return `(${runClockScript.toString()})(${JSON.stringify(timeZone)},${JSON.stringify(ids)},${computeClock.toString()},${clockHandsPath.toString()})`;
 }
 
+// The script only has work to do in the first HTML from the server. As plain
+// text in the browser, React does not warn about it when changing pages.
 function InlineScript({ html }: { html: string }) {
-  return <script dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
